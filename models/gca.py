@@ -14,8 +14,8 @@ from utils.visualization import (
 )
 from utils.marching_cube import marching_cubes_sparse_voxel
 
-from utils.symmetry import (get_symmetry_config, compute_symmetry_occupancy_loss, make_symmetric_sparse_coords)
-from utils.symmetry_rules import (get_symmetry_rules_config, batch_specs_from_config, apply_symmetry_rule_to_batched_state)
+from utils.symmetry_loss import compute_gca_reflection_loss
+from utils.symmetry_rules import apply_reflection_closure
 
 class GCA(TransitionModel):
 	name = 'gca'
@@ -25,8 +25,8 @@ class GCA(TransitionModel):
 		self.infusion_scheduler = InfusionScheduler(config)
 		self.bce_loss = torch.nn.BCEWithLogitsLoss()
 		self.approach = config.get('approach', 'original')
-		self.symmetry_loss_config = get_symmetry_config(config)
-		self.symmetry_rules_config = get_symmetry_rules_config(config)
+		self.symmetry_loss_config = dict(config.get("symmetry", {}) or {})
+		self.symmetry_rules_config = dict(config.get("symmetry_rules", {}) or {})
 
 	@timeit
 	def forward(self, x):
@@ -126,39 +126,31 @@ class GCA(TransitionModel):
 
 		loss = torch.stack(losses).mean()
 		symmetry_loss = None
+		symmetry_stats = {}
 
 		# NOTE: Loss-based symmetry during training
-		if self.approach == "symmetry_loss" and self.symmetry_loss_config['enabled'] and self.symmetry_loss_config['train_loss_weight'] > 0 and self.symmetry_loss_config['train_loss_type'] in ['occupancy', 'both']:
-			symmetry_loss = compute_symmetry_occupancy_loss(
-				s_hat.C,
-				s_hat.F[:, 0],
-				axis=self.symmetry_loss_config['axis'],
-				plane_value=self.symmetry_loss_config['plane_value'],
-				coordinate_layout='batched',
-				data_dim=self.config['data_dim']
+		if (self.approach == "symmetry_loss" and self.symmetry_loss_config.get("enabled", False)):
+			symmetry_loss, symmetry_stats = compute_gca_reflection_loss(
+				pred_coords=s_hat.C,
+				pred_logits=s_hat.F[:, 0],
+				target_coords=y.C,
+				symmetry_config=self.symmetry_loss_config,
+				step=int(step),
+				coordinate_layout="batched",
+				data_dim=self.config["data_dim"],
 			)
-			loss = loss + self.symmetry_loss_config['train_loss_weight'] * symmetry_loss
-
-		# NOTE: Rule-based symmetry during training
-		if self.approach == 'symmetry_rules' and self.symmetry_rules_config['enabled'] and self.symmetry_rules_config['apply_during_training']:
-			# Convert per item unbatched coords [Ni, 3] to one batched tensor [N, 4].
-			s_next_batched = ME.utils.batched_coordinates(s_next_coords).to(self.device)
-			batch_specs = batch_specs_from_config(self.config, batch_size, data=data)
-			s_next_batched, _ = apply_symmetry_rule_to_batched_state(
-				s_next_batched, 
-				feats=None, 
-				batch_specs=batch_specs, 
-				data_dim=self.config['data_dim']
-			)
-			s_next_coords = [s_next_batched[s_next_batched[:, 0] == batch_idx, 1:].detach().cpu()
-							 for batch_idx in range(batch_size)] 
+			loss = loss + symmetry_loss
 
 		data['state_coord'] = s_next_coords
 		
 		# write summaries
 		self.scalar_summaries['loss/{}/total'.format(mode)] += [loss.item()]
 		if symmetry_loss is not None:
-			self.scalar_summaries['loss/{}/symmetry'.format(mode)] += [symmetry_loss.detach().cpu().item()]
+			self.scalar_summaries["loss/{}/symmetry".format(mode)] += [
+				symmetry_loss.detach().cpu().item()
+			]
+			for key, value in symmetry_stats.items():
+				self.scalar_summaries["symmetry/{}/{}".format(mode, key)] += [float(value)]
 		self.list_summaries['loss/{}/total_histogram'.format(mode)] += torch.stack(losses).cpu().tolist()
 		self.scalar_summaries['num_points/input'] += [(s.C[:, 0] == i).sum().item() for i in range(batch_size)]
 		self.scalar_summaries['num_points/output'] += [one_hot_gt[i].shape[0] for i in range(batch_size)]
@@ -196,29 +188,24 @@ class GCA(TransitionModel):
 					s_next_coord = fallback_coord
 				else:
 					s_next_coord = torch.cat([s_next_coord, fallback_coord], dim=0)
-		
-		# NOTE: Loss-based symmetry during training
-		if self.approach == 'symmetry_loss' and self.symmetry_loss_config['enabled'] and self.symmetry_loss_config['enforce_sampling'] and self.symmetry_loss_config['enforce_sampling_mode'] == 'each_step':
-			s_next_coord, _ = make_symmetric_sparse_coords(
-				s_next_coord,
-				feats=None,
-				axis=self.symmetry_loss_config['axis'],
-				plane_value=self.symmetry_loss_config['plane_value'],
-				merge_features=self.symmetry_loss_config['merge_features'],
-				coordinate_layout='batched',
-				data_dim=self.config['data_dim']
-			)
 
 		# NOTE: Rule-based symmetry during training
-		if self.approach == 'symmetry_rules' and self.symmetry_rules_config['enabled'] and self.symmetry_rules_config['apply_during_sampling']:
-			batch_size = s.C[:, 0].max().item() + 1
-			batch_specs = batch_specs_from_config(self.config, batch_size)
-			s_next_coord, _ = apply_symmetry_rule_to_batched_state(
-				s_next_coord, 
-				feats=None, 
-				batch_specs=batch_specs, 
-				data_dim=self.config['data_dim']
+		if (
+			self.approach == "symmetry_rules"
+			and self.symmetry_rules_config.get("enabled", False)
+			and self.symmetry_rules_config.get("apply_during_sampling", False)
+		):
+			s_next_coord, _, rule_stats = apply_reflection_closure(
+				coords=s_next_coord,
+				feats=None,
+				config_dict=self.symmetry_rules_config,
+				data_dim=self.config["data_dim"],
+				prev_coords=s.C,
+				target_coords=None,
+				step=None,
 			)
+			for key, value in rule_stats.items():
+				self.scalar_summaries["symmetry_rules/{}".format(key)] += [float(value)]
 
 		s_next_feat = torch.ones(s_next_coord.shape[0], 1)
 		try:
@@ -231,22 +218,7 @@ class GCA(TransitionModel):
 		return s_next
 	
 	def apply_final_sampling_symmetry(self, s: SparseTensor):
-		if self.approach != 'symmetry_loss':
-			return s
-		
-		if not self.symmetry_loss_config['enabled'] and self.symmetry_loss_config['enforce_sampling'] and self.symmetry_loss_config['enforce_sampling_mode'] == 'final':
-			return s
-		
-		sym_coords, sym_feats = make_symmetric_sparse_coords(
-			s.C, s.F,
-			axis=self.symmetry_loss_config['axis'],
-			plane_value=self.symmetry_loss_config['plane_value'],
-			merge_features=self.symmetry_loss_config['merge_features'],
-			coordinate_layout='batched',
-			data_dim=self.config['data_dim']
-		)
-
-		return SparseTensor(features=sym_feats, coordinates=sym_coords, device=self.device)
+		return s
 
 	def vis_collated_imgs(self, dataset, vis_indices: List, step: int):
 		training = self.training

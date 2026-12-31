@@ -162,17 +162,14 @@ test_save_mesh: False
 ############
 symmetry_rules:
   enabled: true
-  apply_during_training: false
   apply_during_sampling: true
-  debug: false
-  metadata_key: symmetry
-
-  # Symmetry fallback rule.
   rule:
     enabled: true
-    type: reflection       # none / reflection / rotation / reflection_rotation
-    axis: x                # reflection plane x=plane_value, or rotation axis
-    plane_value: 0
-    center: [0, 0,0 ]      # rotation center in interger voxel coordinates
-    order: 2               # rotation orders supported exactly: 1, 2, 4
-    merge_features: average # or first
+    axis: x
+    plane_mode: state_bbox
+    strength: 0.25
+    max_added_ratio: 0.02
+    preserve_locality: true
+    padding: 3
+    pad_type: hypercross
+    merge_features: average

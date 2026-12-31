@@ -77,7 +77,7 @@ def main():
     pcs = []
     used_files = []
 
-    for npz_path in npz_files[:args.num_objects]:
+    for npz_path in npz_files:#[:args.num_objects]:
         data = np.load(npz_path)
         if "surface" not in data:
             raise KeyError(f"File {npz_path} does not contain data['surface']")

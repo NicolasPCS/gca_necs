@@ -130,7 +130,7 @@ def parse_args():
     parser.add_argument("--checkpoint", default="")
     parser.add_argument("--num-objects", type=int, default=1000)
     parser.add_argument("--trials-per-object", type=int, default=10)
-    parser.add_argument("--num-steps", type=int, default=30)
+    parser.add_argument("--num-steps", type=int, default=100)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument(
         "--use-trials",

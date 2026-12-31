@@ -156,5 +156,5 @@ def process_split(split_name):
         print("\n[!] DETALLE DEL PRIMER FALLO:")
         print(f"ID: {failed_models[0]['id']} | Error: {failed_models[0]['error']}")
 
-#process_split("train")
+process_split("train")
 process_split("test")

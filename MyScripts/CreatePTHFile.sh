@@ -1,0 +1,11 @@
+python3 MyScripts/CreatePTHFile.py --input_path /home/isipiran/gca_necs/log/gca_generation_airplane_100/generated_pcs_derived_from_shape --output_path_samples /home/isipiran/gca_necs/log/gca_generation_airplane_100/generated_pcs_derived_from_shape.pth --category airplane
+python3 MyScripts/CreatePTHFile.py --input_path /home/isipiran/gca_necs/log2/gca_generation_airplane_symmetry_loss_based_100/generated_pcs_derived_from_shape --output_path_samples /home/isipiran/gca_necs/log2/gca_generation_airplane_symmetry_loss_based_100/generated_pcs_derived_from_shape.pth --category airplane
+
+python3 MyScripts/CreatePTHFile.py --input_path /home/isipiran/gca_necs/log/gca_generation_car_100_20_r2/generated_pcs_derived_from_shape --output_path_samples /home/isipiran/gca_necs/log/gca_generation_car_100_20_r2/generated_pcs_derived_from_shape.pth --category car
+python3 MyScripts/CreatePTHFile.py --input_path /home/isipiran/gca_necs/log2/gca_generation_car_symmetry_loss_based_100_20_r2/generated_pcs_derived_from_shape --output_path_samples /home/isipiran/gca_necs/log2/gca_generation_car_symmetry_loss_based_100_20_r2/generated_pcs_derived_from_shape.pth --category car
+
+python3 MyScripts/CreatePTHFile.py --input_path /home/isipiran/gca_necs/log/gca_generation_chair_100/generated_pcs_derived_from_shape --output_path_samples /home/isipiran/gca_necs/log/gca_generation_chair_100/generated_pcs_derived_from_shape.pth --category chair
+python3 MyScripts/CreatePTHFile.py --input_path /home/isipiran/gca_necs/log2/gca_generation_chair_symmetry_loss_based_100/generated_pcs_derived_from_shape --output_path_samples /home/isipiran/gca_necs/log2/gca_generation_chair_symmetry_loss_based_100/generated_pcs_derived_from_shape.pth --category chair
+
+python3 MyScripts/CreatePTHFile.py --input_path /home/isipiran/gca_necs/log/gca_generation_bowl_30/generated_pcs_derived_from_shape --output_path_samples /home/isipiran/gca_necs/log/gca_generation_bowl_30/generated_pcs_derived_from_shape.pth --category bowl
+python3 MyScripts/CreatePTHFile.py --input_path /home/isipiran/gca_necs/log2/gca_generation_bowl_symmetry_loss_based_30/generated_pcs_derived_from_shape --output_path_samples /home/isipiran/gca_necs/log2/gca_generation_bowl_symmetry_loss_based_30/generated_pcs_derived_from_shape.pth --category bowl

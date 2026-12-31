@@ -1,0 +1,11 @@
+#python3 MyScripts/\[GCA\]GenSamplesFromOneVoxelDerivedFromShape.py --config /home/isipiran/gca_necs/log/gca_generation_airplane_100/config.yaml --checkpoint /home/isipiran/gca_necs/log/gca_generation_airplane_100/ckpts/ckpt-step-300000 --num-objects 1000 --num-steps 100
+#python3 MyScripts/\[GCA\]GenSamplesFromOneVoxelDerivedFromShape.py --config /home/isipiran/gca_necs/log2/gca_generation_airplane_symmetry_loss_based_100/config.yaml --checkpoint /home/isipiran/gca_necs/log2/gca_generation_airplane_symmetry_loss_based_100/ckpts/ckpt-step-300000 --num-objects 1000 --num-steps 100
+
+python3 MyScripts/\[GCA\]GenSamplesFromOneVoxelDerivedFromShape.py --config /home/isipiran/gca_necs/log/gca_car_paper/config.yaml --checkpoint /home/isipiran/gca_necs/log/gca_car_paper/ckpts/ckpt-step-300000 --num-objects 1000 --num-steps 100
+python3 MyScripts/\[GCA\]GenSamplesFromOneVoxelDerivedFromShape.py --config /home/isipiran/gca_necs/log2/gca_car_paper_sym/config.yaml --checkpoint /home/isipiran/gca_necs/log2/gca_car_paper_sym/ckpts/ckpt-step-300000 --num-objects 1000 --num-steps 100
+
+#python3 MyScripts/\[GCA\]GenSamplesFromOneVoxelDerivedFromShape.py --config /home/isipiran/gca_necs/log/gca_generation_chair_100/config.yaml --checkpoint /home/isipiran/gca_necs/log/gca_generation_chair_100/ckpts/ckpt-step-300000 --num-objects 1000 --num-steps 30
+#python3 MyScripts/\[GCA\]GenSamplesFromOneVoxelDerivedFromShape.py --config /home/isipiran/gca_necs/log2/gca_generation_chair_symmetry_loss_based_100/config.yaml --checkpoint /home/isipiran/gca_necs/log2/gca_generation_chair_symmetry_loss_based_100/ckpts/ckpt-step-300000 --num-objects 1000 --num-steps 30
+
+#python3 MyScripts/\[GCA\]GenSamplesFromOneVoxelDerivedFromShape.py --config /home/isipiran/gca_necs/log/gca_generation_bowl_30/config.yaml --checkpoint /home/isipiran/gca_necs/log/gca_generation_bowl_30/ckpts/ckpt-step-300000 --num-objects 1000 --num-steps 30
+#python3 MyScripts/\[GCA\]GenSamplesFromOneVoxelDerivedFromShape.py --config /home/isipiran/gca_necs/log2/gca_generation_bowl_symmetry_loss_based_30/config.yaml --checkpoint /home/isipiran/gca_necs/log2/gca_generation_bowl_symmetry_loss_based_30/ckpts/ckpt-step-300000 --num-objects 1000 --num-steps 30

@@ -133,6 +133,7 @@ build.ninja
 chamfer_*
 data/
 log/
+log2/
 pretrained_models/
 cambios_codex*
 metrics_results

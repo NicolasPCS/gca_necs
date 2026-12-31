@@ -75,6 +75,10 @@ def mutual_difference(inferred_set):
 	'''
 	inferred_set = inferred_set.view(inferred_set.shape[0], 1, inferred_set.shape[1], -1)
 
+	if inferred_set.shape[0] <= 1:
+		print("inferred_set.shape[0] <= 1")
+		return 0.0  # Retorna 0 si no hay suficientes puntos para calcular diferencias
+
 	md = 0
 	for j in range(inferred_set.shape[0]):
 		for l in range(j + 1, inferred_set.shape[0], 1):

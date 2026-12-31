@@ -1,7 +1,7 @@
 import numpy as np
 import torch
 
-data = torch.load("/home/isipiran/exp/0406/car/f64befh_train_lion_B10/eval/samples_881999s1Hca646diet9.pt")
+data = torch.load("/home/isipiran/gca_necs/data/shapenet_sdf/reference_chair.pth")
 
 # Ver qué contiene
 print(data.shape)

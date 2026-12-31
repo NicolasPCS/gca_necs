@@ -9,7 +9,7 @@ test_datasets: [
   [gca_generation_shapenet, test],
 ]
 data_root: /home/isipiran/gca_necs/data/shapenet_sdf
-obj_class: airplane
+obj_class: bowl
 data_dim: 3
 
 max_sphere_centers: 1
@@ -19,7 +19,7 @@ buffer_size: 1024
 mean_vox_points: 3000
 voxel_overflow: 20000
 
-voxel_size: 0.03125 # result of 1/32
+voxel_size: 0.03125
 transform:
 
 epoch: 1000000
@@ -42,8 +42,8 @@ backbone:
   in_channels: 1
   out_channels: 1
 
-max_phase: 100 # Before 30
-equilibrium_max_phase: 60 # Before 20
+max_phase: 30
+equilibrium_max_phase: 20
 sampling_scheme: bernoulli
 
 #########
@@ -92,7 +92,7 @@ vis:
     step: 25000
     vis_2d:
       axis_ranges: [
-        [ -32, 32 ], # This is equal to -32 voxels from -1 to 0 and 32 from 0 to 1
+        [ -32, 32 ],
         [ -32, 32 ],
         [ -32, 32 ],
       ]
@@ -106,7 +106,7 @@ vis:
       save_tensor_interval: 1000000
     vis_3d:
       axis_ranges: [
-        [ -32, 32 ], # This is equal to -32 voxels from -1 to 0 and 32 from 0 to 1
+        [ -32, 32 ],
         [ -32, 32 ],
         [ -32, 32 ],
       ]
@@ -116,6 +116,7 @@ vis:
       scene_capture: False
       save_tensor: False
       save_tensor_interval: 1000000
+
 
 #########
 # Utils #
@@ -142,7 +143,7 @@ eval_step: 10000
 min_eval_step: 40000
 eval_size: 128
 eval_batch_size: 4
-max_eval_phase: 100 # Before 30
+max_eval_phase: 30
 
 ########
 # Test #
@@ -156,17 +157,3 @@ test_dist_threshold: 0.5
 test_sample_nums: [2048, 16384]
 cache_only: True
 test_save_mesh: False
-
-############
-# Symmetry #
-############
-symmetry:
-  enabled: true
-  axis: x
-  plane_value: 0
-  train_loss_weight: 0.01 #0.1
-  train_loss_type: occupancy
-  enforce_sampling: true
-  enforce_sampling_mode: final # after completing all the generation steps
-  merge_features: average
-  debug: false
